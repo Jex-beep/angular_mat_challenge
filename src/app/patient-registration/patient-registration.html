@@ -1,0 +1,149 @@
+<div class="page-wrapper" [class.dark]="isDarkMode">
+  <div class="toolbar">
+    <span class="app-title">🏥 MediCare Patient Portal</span>
+    <div class="toggle-wrapper">
+      <mat-icon>light_mode</mat-icon>
+      <mat-slide-toggle [checked]="isDarkMode" (change)="toggleDarkMode()"></mat-slide-toggle>
+      <mat-icon>dark_mode</mat-icon>
+    </div>
+  </div>
+
+  <mat-card class="form-card">
+    <mat-card-header>
+      <mat-card-title>Patient Registration</mat-card-title>
+      <mat-card-subtitle>Please fill in all required fields to register.</mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content>
+      <form [formGroup]="form" (ngSubmit)="onSubmit()">
+
+        <div class="row">
+          <mat-form-field appearance="fill" class="half-width">
+            <mat-label>First Name*</mat-label>
+            <input matInput formControlName="firstName" />
+            @if (firstName?.invalid && firstName?.touched) {
+              <mat-error>First name is required.</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="fill" class="half-width">
+            <mat-label>Last Name*</mat-label>
+            <input matInput formControlName="lastName" />
+            @if (lastName?.invalid && lastName?.touched) {
+              <mat-error>Last name is required.</mat-error>
+            }
+          </mat-form-field>
+        </div>
+
+        <mat-form-field appearance="fill" class="full-width">
+          <mat-label>Email*</mat-label>
+          <input matInput formControlName="email" type="email" />
+          @if (email?.invalid && email?.touched) {
+            <mat-error>Valid email is required.</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="fill" class="full-width">
+          <mat-label>Password*</mat-label>
+          <input matInput formControlName="password" type="password" />
+          @if (password?.invalid && password?.touched) {
+            <mat-error>Password must be alphanumeric, at least 8 characters, and start with a letter.</mat-error>
+          }
+          <mat-hint>Alphanumeric only, min 8 chars, must start with a letter.</mat-hint>
+        </mat-form-field>
+
+        <div class="gender-group">
+          <label class="field-label">Gender*</label>
+          <mat-radio-group formControlName="gender" class="radio-group">
+            <mat-radio-button value="male">Male</mat-radio-button>
+            <mat-radio-button value="female">Female</mat-radio-button>
+            <mat-radio-button value="other">Other</mat-radio-button>
+          </mat-radio-group>
+          @if (gender?.invalid && gender?.touched) {
+            <mat-error class="radio-error">Please select a gender.</mat-error>
+          }
+        </div>
+
+        <mat-form-field appearance="fill" class="full-width">
+          <mat-label>Date of Birth* (2006 or earlier)</mat-label>
+          <input matInput [matDatepicker]="picker" formControlName="birthDate" [max]="maxDate" />
+          <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+          <mat-datepicker #picker startView="multi-year"></mat-datepicker>
+          @if (birthDate?.invalid && birthDate?.touched) {
+            @if (birthDate?.errors?.['required']) {
+              <mat-error>Date of birth is required.</mat-error>
+            } @else if (birthDate?.errors?.['tooYoung']) {
+              <mat-error>Patient must be born in 2006 or earlier.</mat-error>
+            }
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="fill" class="full-width">
+          <mat-label>Blood Type</mat-label>
+          <mat-select formControlName="bloodType">
+            @for (type of bloodTypes; track type) {
+              <mat-option [value]="type">{{ type }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="fill" class="full-width">
+          <mat-label>Address</mat-label>
+          <input matInput formControlName="address" />
+        </mat-form-field>
+
+        <mat-form-field appearance="fill" class="full-width">
+          <mat-label>Emergency Contact Number</mat-label>
+          <input matInput formControlName="emergencyContact" />
+        </mat-form-field>
+
+        <button mat-flat-button type="submit" class="submit-btn">
+          Register Patient
+        </button>
+
+      </form>
+    </mat-card-content>
+  </mat-card>
+
+  @if (submittedData) {
+    <mat-card class="summary-card">
+      <mat-card-header>
+        <mat-card-title>✅ Registration Summary</mat-card-title>
+        <mat-card-subtitle>Patient has been successfully registered.</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="summary-grid">
+          <div class="summary-item">
+            <span class="summary-label">Full Name</span>
+            <span class="summary-value">{{ submittedData.firstName }} {{ submittedData.lastName }}</span>
+          </div>
+          <div class="summary-item">
+            <span class="summary-label">Email</span>
+            <span class="summary-value">{{ submittedData.email }}</span>
+          </div>
+          <div class="summary-item">
+            <span class="summary-label">Gender</span>
+            <span class="summary-value">{{ submittedData.gender | titlecase }}</span>
+          </div>
+          <div class="summary-item">
+            <span class="summary-label">Date of Birth</span>
+            <span class="summary-value">{{ submittedData.birthDate | date:'mediumDate' }}</span>
+          </div>
+          <div class="summary-item">
+            <span class="summary-label">Blood Type</span>
+            <span class="summary-value">{{ submittedData.bloodType || 'Not specified' }}</span>
+          </div>
+          <div class="summary-item">
+            <span class="summary-label">Address</span>
+            <span class="summary-value">{{ submittedData.address || 'Not specified' }}</span>
+          </div>
+          <div class="summary-item">
+            <span class="summary-label">Emergency Contact</span>
+            <span class="summary-value">{{ submittedData.emergencyContact || 'Not specified' }}</span>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  }
+
+</div>
